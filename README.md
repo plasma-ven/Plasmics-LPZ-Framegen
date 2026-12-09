@@ -1,3 +1,5 @@
+Discontinued: mvfg is better and works properly. I only made this for myself because other framegens were glitchy. mvfg is smooth af 
+
 # gk-lzp-lsfg v0.9
 
 **2× LSFG frame generation with dynamic game render scale for GTA VI on a
