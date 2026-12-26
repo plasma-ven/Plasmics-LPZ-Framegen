@@ -25,3 +25,8 @@ Logs: `/data/lpz/auto.txt`, `boot3.txt`, `mihawk.txt`. The last one should conta
     PS5_PAYLOAD_SDK=/path/to/sdk LLVM_BIN=/path/to/llvm/bin ./build_mihawk40.sh
 
 Needs ps5-payload-sdk v0.50 and LLVM 20 or newer, with the SDK's `bin/` on PATH.
+
+## Download
+[lpz-mihawk40.elf](install/payload/lpz-mihawk40.elf) (untested on a console)
+
+SHA-256: `6b3e1cb071bb055c4aafd9109ab7c3091f5cd5efc81c76856cdc6d7c10ea9316`
