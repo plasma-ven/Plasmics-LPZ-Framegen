@@ -87,6 +87,10 @@ struct mh_state {
    * broadcasts this aligned float to both internal scale fields. */
   uint32_t drs_scale_bits;
 #endif
+#ifdef GK_CAP40
+  /* Hard limit on real game frames: rdtsc ticks per frame and the next deadline. */
+  uint64_t cap_ticks, cap_next;
+#endif
 };
 #define MH_STG_SIZE 0x100000ULL
 #define MH_DBL_SLOT 0x10000ULL

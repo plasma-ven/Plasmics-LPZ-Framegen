@@ -208,6 +208,19 @@ void *mh_flip(void *dcb, int handle, int idx, unsigned mode, int64_t arg) {
       if (s->mode == 1) mh_snapshot(s, idx);
       else {
         int late = 0;                               /* o jogo atrasou: dois quadros gerados em vez de um */
+#ifdef GK_CAP40
+        if (s->fg_on && s->cap_ticks && s->fn_usleep) {
+          uint32_t lo, hi; __asm__ volatile("rdtsc" : "=a"(lo), "=d"(hi));
+          uint64_t now = ((uint64_t)hi << 32) | lo, slice = s->cap_ticks / 50;   /* 25 ms / 50 = 500 us */
+          for (int n = 0; n < 60 && s->cap_next && now + slice <= s->cap_next; n++) {
+            ((fn_usleep_t)s->fn_usleep)(500);
+            __asm__ volatile("rdtsc" : "=a"(lo), "=d"(hi));
+            now = ((uint64_t)hi << 32) | lo;
+          }
+          /* deadline based, so sleep error does not add up; a late frame restarts the schedule */
+          s->cap_next = (s->cap_next && now < s->cap_next + s->cap_ticks / 4) ? s->cap_next + s->cap_ticks : now + s->cap_ticks;
+        }
+#endif
         if (s->fn_flipstatus) {                     /* diagnostico de ritmo + limitador de fila */
           uint64_t st[16]; for (int q = 0; q < 16; q++) st[q] = 0;
           uint32_t lo, hi; __asm__ volatile("rdtsc" : "=a"(lo), "=d"(hi));

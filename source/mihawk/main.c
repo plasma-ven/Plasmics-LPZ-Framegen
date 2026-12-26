@@ -1087,6 +1087,13 @@ int main(void) {
     fclose(f); notify("LPZ Framegen: live FPS setup failed; see mihawk.txt"); return 1;
   }
   #endif
+#ifdef GK_CAP40
+  {
+    uint64_t a0 = rd_tsc(); usleep(200000); g_tsc_mhz = (rd_tsc() - a0) / 200000.0;
+    s.cap_ticks = (uint64_t)(25000.0 * g_tsc_mhz); s.cap_next = 0;
+    fprintf(f, "40 FPS cap: %lu ticks per real frame (clock %.1f MHz)\n", s.cap_ticks, g_tsc_mhz);
+  }
+#endif
   /* quadro extra: so com o 4o buffer (boot3 da Private). Conta corrente da tela em unidades de 1 atualizacao (16,67 ms) */
   s.gen_idx2 = -1;
   if (gst[9] == 2) {
