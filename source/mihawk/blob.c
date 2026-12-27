@@ -212,7 +212,7 @@ void *mh_flip(void *dcb, int handle, int idx, unsigned mode, int64_t arg) {
         if (s->fg_on && s->cap_ticks && s->fn_usleep) {
           uint32_t lo, hi; __asm__ volatile("rdtsc" : "=a"(lo), "=d"(hi));
           uint64_t now = ((uint64_t)hi << 32) | lo, slice = s->cap_ticks / 50;   /* 25 ms / 50 = 500 us */
-          for (int n = 0; n < 60 && s->cap_next && now + slice <= s->cap_next; n++) {
+          for (int n = 0; n < 200 && s->cap_next && now + slice <= s->cap_next; n++) {
             ((fn_usleep_t)s->fn_usleep)(500);
             __asm__ volatile("rdtsc" : "=a"(lo), "=d"(hi));
             now = ((uint64_t)hi << 32) | lo;

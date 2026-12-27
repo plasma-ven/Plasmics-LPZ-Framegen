@@ -127,6 +127,10 @@ static void notify(const char *msg) {
   sceNotificationSend(0xFE, true, buf);
 }
 #include "menu_logic.h"
+#ifdef GK_UI
+static double g_tsc_mhz;
+#include "gk_ui.h"
+#endif
 static pid_t find_game(void) {
   int mib[4] = {CTL_KERN, KERN_PROC, KERN_PROC_PROC, 0}; size_t sz = 0; pid_t found = -1;
   if (sysctl(mib, 4, NULL, &sz, NULL, 0)) return -1;
@@ -431,7 +435,9 @@ static void drs40_tick(struct drs40_ctrl *c, pid_t pid, FILE *f,
 }
 #endif
 /* diagnostico de ritmo: intervalos entre entregas do jogo e estado da fila de exibicao */
+#ifndef GK_UI
 static double g_tsc_mhz;
+#endif
 static uint64_t rd_tsc(void) { uint32_t lo, hi; __asm__ volatile("rdtsc" : "=a"(lo), "=d"(hi)); return ((uint64_t)hi << 32) | lo; }
 static void pace_report(FILE *f, struct mh_state *s) {
   if (!g_tsc_mhz) { uint64_t a = rd_tsc(); usleep(200000); g_tsc_mhz = (rd_tsc() - a) / 200000.0; }
@@ -945,6 +951,9 @@ int main(void) {
   #endif
   g_modo_saved = g_set.modo; g_fluxo_saved = g_set.fluxo;
   #endif
+#ifdef GK_UI
+  gk_cfg_load();
+#endif
   if (!access(MODE_GUARD, F_OK)) {                     /* a ultima montagem de modo nao chegou aos 15 s: caiu */
     FILE *gm = fopen(MODE_GUARD, "r"); int bad = -1; if (gm) { if (fscanf(gm, "%d", &bad) != 1) bad = -1; fclose(gm); }
     remove(MODE_GUARD);
@@ -1091,6 +1100,9 @@ int main(void) {
   {
     uint64_t a0 = rd_tsc(); usleep(200000); g_tsc_mhz = (rd_tsc() - a0) / 200000.0;
     s.cap_ticks = (uint64_t)(25000.0 * g_tsc_mhz); s.cap_next = 0;
+#ifdef GK_UI
+    s.cap_ticks = gk_cap_ticks();
+#endif
     fprintf(f, "40 FPS cap: %lu ticks per real frame (clock %.1f MHz)\n", s.cap_ticks, g_tsc_mhz);
   }
 #endif
@@ -1162,7 +1174,7 @@ int main(void) {
 #endif
   /* In the headless build there is no menu or shortcut, so leave the game's
    * pad-read import untouched. */
-  #ifndef LPZ_HEADLESS
+  #if !defined(LPZ_HEADLESS) || defined(GK_UI)
   /* gancho do controle: troca o ponteiro do scePadReadState na GOT do jogo */
   uint64_t pad_orig = kernel_proc_getlong(pid, MH_PAD_GOT), pad_mine = MH_BLOB_ADDR + BLOB_PAD_OFF;
   int pad_rc = -1;
@@ -1298,6 +1310,13 @@ int main(void) {
           }
         }
 #endif
+        #ifdef GK_UI
+        if (!focus_watch.paused) {
+          uint32_t b = 0; struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts);
+          if (!kernel_proc_copyout(pid, MH_STATE_ADDR + __builtin_offsetof(struct mh_state, pad_buttons), &b, 4))
+            gk_menu_tick(pid, b, (uint64_t)ts.tv_sec * 1000 + ts.tv_nsec / 1000000, f);
+        }
+        #endif
         #ifndef LPZ_HEADLESS
         uint32_t b = 0; kernel_proc_copyout(pid, MH_STATE_ADDR + __builtin_offsetof(struct mh_state, pad_buttons), &b, 4);
         struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts);
@@ -1308,6 +1327,9 @@ int main(void) {
       if (t % 10 == 9) gpu_time_report(f);
       RD(); ov_update(pid, &s);
       #ifdef GK_DRS40
+#ifdef GK_UI
+      drs_ctrl.target_milli = gk_real_milli();
+#endif
       if (drs_ctrl.cooldown_windows != 0xffffffffu)
         drs40_tick(&drs_ctrl, pid, f, &s, focus_watch.paused);
       #endif
@@ -1440,7 +1462,7 @@ int main(void) {
       if (s.stage < 0) break;
     }
   }
-  #ifndef LPZ_HEADLESS
+  #if !defined(LPZ_HEADLESS) || defined(GK_UI)
   if (pad_rc == 0) { int r2 = write_code(pid, MH_PAD_GOT, &pad_orig, 8); fprintf(f, "controle devolvido rc=%d\n", r2); }
   #endif
   SETI(req_stop, 1);
