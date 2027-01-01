@@ -99,7 +99,9 @@ static int another_launcher(void) {
   heartbeat(); return 0;
 }
 static void nap(unsigned s) { while (s) { heartbeat(); unsigned k = s < 2 ? s : 2; sleep(k); s -= k; } }
+#include "../shared/gk_name.h"
 int main(void) {
+  { char id[64]; gk_set_name("lpz-mihawk40", id, sizeof id); notify(id); }
   mkdir("/data/lpz", 0777);
   if (another_launcher()) { notify("LPZ Framegen: already running - restart the console to load a different version"); return 1; }
   g_log = fopen("/data/lpz/auto.txt", "w");

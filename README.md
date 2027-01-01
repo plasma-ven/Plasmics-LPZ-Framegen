@@ -5,7 +5,7 @@ Frame generation for GTA VI on a jailbroken base PS5, using the built-in MihawkG
 > **Status:** experimental. This build compiles successfully but has not yet been tested on a console.
 
 **Download:** [lpz-mihawk40.elf](install/payload/lpz-mihawk40.elf)  
-**SHA-256:** `954d28fc3deaee16291b9dadf10f4d1e00d91cf5a0128a768822ce5be1f95b91`
+**SHA-256:** `d22097e82052c1ce8d5ae32a123b64bdcfa698567a067de24737aaf51b38053d`
 
 ## Features
 
@@ -40,6 +40,16 @@ Hold **L1 + R1 + Right** to open or close it.
 | FPS counter | On (default), Off |
 
 The large number on the counter is the frame rate on screen; the small one is the real frame rate. Frame generation pauses while the menu is open. Settings are saved in `/data/lpz/mihawk40.cfg`.
+
+## Processes
+
+| Name | Role |
+| --- | --- |
+| `lpz-mihawk40` | Launcher |
+| `lpz-m40-boot` | Game setup |
+| `lpz-m40-fg` | Frame generation and menu |
+
+Each shows its PID in a notification and adds it to `/data/lpz/pids.txt`.
 
 ## Troubleshooting
 

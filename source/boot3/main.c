@@ -471,7 +471,9 @@ rollback:
   fprintf(g_log, "%s: write failed; group rollback attempted\n", name);
   return 0;
 }
+#include "../shared/gk_name.h"
 int main(void) {
+  { char id[64]; gk_set_name("lpz-m40-boot", id, sizeof id); notify(id); }
   mkdir("/data/lpz", 0777);
   rename("/data/lpz/boot3.txt", "/data/lpz/boot3_anterior.txt");   /* keep the last launch's log: this one waits for the next */
   g_log = fopen("/data/lpz/boot3.txt", "w"); if (!g_log) return 1;
